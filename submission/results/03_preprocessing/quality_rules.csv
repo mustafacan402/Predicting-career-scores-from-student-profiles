@@ -1,0 +1,19 @@
+rule,condition,action,matching_rows,rows_pct,split
+missing_any,At least one raw value is missing.,Apply field-specific imputation.,4294,42.94,training
+duplicate_profile,Duplicate profile excluding ID and score.,Inspect the source row.,0,0.0,training
+zero_stints_missing_months,No internships and no reported duration.,Use zero months and retain the missing flag.,1361,13.61,training
+positive_stints_missing_months,Positive internship count with missing duration.,Multiply count by average months per internship.,296,2.96,training
+zero_stints_positive_months,No internships but positive duration.,Keep duration and flag conflict.,1429,14.29,training
+positive_stints_zero_months,Positive count but zero months.,Retain possible short internships.,127,1.27,training
+github_both_missing,Missing stars and contributions.,Use stars per repo and mean contributions by repo group.,910,9.1,training
+github_one_missing,Only one GitHub value missing.,Inspect the missingness pattern.,0,0.0,training
+zero_repos_positive_stars,Zero repos but positive stars.,Retain for review.,53,0.53,training
+missing_any,At least one raw value is missing.,Apply field-specific imputation.,4219,42.19,test
+duplicate_profile,Duplicate profile excluding ID and score.,Inspect the source row.,0,0.0,test
+zero_stints_missing_months,No internships and no reported duration.,Use zero months and retain the missing flag.,1319,13.19,test
+positive_stints_missing_months,Positive internship count with missing duration.,Multiply count by average months per internship.,267,2.67,test
+zero_stints_positive_months,No internships but positive duration.,Keep duration and flag conflict.,1412,14.12,test
+positive_stints_zero_months,Positive count but zero months.,Retain possible short internships.,131,1.31,test
+github_both_missing,Missing stars and contributions.,Use stars per repo and mean contributions by repo group.,895,8.95,test
+github_one_missing,Only one GitHub value missing.,Inspect the missingness pattern.,0,0.0,test
+zero_repos_positive_stars,Zero repos but positive stars.,Retain for review.,57,0.5700000000000001,test

@@ -1,0 +1,8 @@
+!data/
+!data/raw/
+!data/raw/*.csv
+!results/**/*.csv
+!experiments/imputation/imputation_folds.csv
+__pycache__/
+.ipynb_checkpoints/
+~$*

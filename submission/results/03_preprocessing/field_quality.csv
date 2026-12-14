@@ -1,0 +1,94 @@
+field,missing_before,missing_before_pct,invalid_to_missing,structural_zero,text_placeholder,numeric_imputed,method,training_parameter,missing_after,split
+student_id,0,0.0,0,0,0,0,,,0,training
+application_year,0,0.0,0,0,0,0,Training median,2022.0,0,training
+age,0,0.0,0,0,0,0,Training median,23.0,0,training
+graduation_year,0,0.0,0,0,0,0,Training median,2022.0,0,training
+department,0,0.0,0,0,0,0,,,0,training
+university_tier,0,0.0,0,0,0,0,,,0,training
+cgpa,0,0.0,0,0,0,0,Training median,3.07,0,training
+english_exam_score,953,9.53,0,0,0,953,Training median,58.12,0,training
+attendance_rate,0,0.0,0,0,0,0,Training median,82.055,0,training
+failed_courses_count,0,0.0,0,0,0,0,Training median,1.0,0,training
+target_role,0,0.0,0,0,0,0,,,0,training
+coding_score,0,0.0,0,0,0,0,Training median,70.82499999999999,0,training
+problem_solving_score,0,0.0,0,0,0,0,Training median,71.79,0,training
+data_structures_score,0,0.0,0,0,0,0,Training median,68.63,0,training
+sql_score,0,0.0,0,0,0,0,Training median,71.46759063340117,0,training
+machine_learning_score,0,0.0,0,0,0,0,Training median,68.64697826422373,0,training
+backend_score,0,0.0,0,0,0,0,Training median,69.815,0,training
+frontend_score,0,0.0,0,0,0,0,Training median,68.72,0,training
+cloud_score,0,0.0,0,0,0,0,Training median,65.74,0,training
+devops_score,0,0.0,0,0,0,0,Training median,64.77,0,training
+project_quality_score,0,0.0,0,0,0,0,Training median,60.07,0,training
+real_client_project_count,0,0.0,0,0,0,0,Training median,1.0,0,training
+internship_count,0,0.0,0,0,0,0,Training median,1.0,0,training
+internship_duration_months,1657,16.57,0,1361,0,296,Internships × months per internship,4.521288736721973,0,training
+freelance_project_count,0,0.0,0,0,0,0,Training median,1.0,0,training
+hackathon_count,0,0.0,0,0,0,0,Training median,1.0,0,training
+hackathon_awards,0,0.0,0,0,0,0,Training median,0.0,0,training
+portfolio_score,364,3.64,0,0,0,364,Training median,57.745000000000005,0,training
+github_repo_count,0,0.0,0,0,0,0,Training median,6.0,0,training
+github_avg_stars,910,9.1,0,29,0,881,"Zero for no repos, otherwise the repo-weighted mean",6.9649922845519585,0,training
+open_source_contribution_count,910,9.1,0,0,0,910,Repo group mean with training mean fallback,,0,training
+linkedin_profile_score,668,6.68,0,0,0,668,"Auxiliary Ridge: cv_quality_score, communication_score, certification_count",,0,training
+cv_quality_score,0,0.0,0,0,0,0,Training median,58.3,0,training
+technical_interview_score,0,0.0,0,0,0,0,Training median,59.03,0,training
+hr_interview_score,780,7.8,0,0,0,780,"Auxiliary Ridge: communication_score, teamwork_score, presentation_score",,0,training
+communication_score,0,0.0,0,0,0,0,Training median,58.864999999999995,0,training
+teamwork_score,0,0.0,0,0,0,0,Training median,58.64,0,training
+leadership_score,0,0.0,0,0,0,0,Training median,50.245000000000005,0,training
+presentation_score,0,0.0,0,0,0,0,Training median,56.08,0,training
+certification_count,0,0.0,0,0,0,0,Training median,2.0,0,training
+bootcamp_count,0,0.0,0,0,0,0,Training median,1.0,0,training
+applications_sent,0,0.0,0,0,0,0,Training median,40.0,0,training
+interviews_attended,0,0.0,0,0,0,0,Training median,4.0,0,training
+hobby,0,0.0,0,0,0,0,,,0,training
+preferred_social_media_platform,0,0.0,0,0,0,0,,,0,training
+career_success_score,0,0.0,0,0,0,0,,,0,training
+mentor_feedback_text,0,0.0,0,0,0,0,,,0,training
+student_id,0,0.0,0,0,0,0,,,0,test
+application_year,0,0.0,0,0,0,0,Training median,2022.0,0,test
+age,0,0.0,0,0,0,0,Training median,23.0,0,test
+graduation_year,0,0.0,0,0,0,0,Training median,2022.0,0,test
+department,0,0.0,0,0,0,0,,,0,test
+university_tier,0,0.0,0,0,0,0,,,0,test
+cgpa,0,0.0,0,0,0,0,Training median,3.07,0,test
+english_exam_score,944,9.44,0,0,0,944,Training median,58.12,0,test
+attendance_rate,0,0.0,0,0,0,0,Training median,82.055,0,test
+failed_courses_count,0,0.0,0,0,0,0,Training median,1.0,0,test
+target_role,0,0.0,0,0,0,0,,,0,test
+coding_score,0,0.0,0,0,0,0,Training median,70.82499999999999,0,test
+problem_solving_score,0,0.0,0,0,0,0,Training median,71.79,0,test
+data_structures_score,0,0.0,0,0,0,0,Training median,68.63,0,test
+sql_score,0,0.0,0,0,0,0,Training median,71.46759063340117,0,test
+machine_learning_score,0,0.0,0,0,0,0,Training median,68.64697826422373,0,test
+backend_score,0,0.0,0,0,0,0,Training median,69.815,0,test
+frontend_score,0,0.0,0,0,0,0,Training median,68.72,0,test
+cloud_score,0,0.0,0,0,0,0,Training median,65.74,0,test
+devops_score,0,0.0,0,0,0,0,Training median,64.77,0,test
+project_quality_score,0,0.0,0,0,0,0,Training median,60.07,0,test
+real_client_project_count,0,0.0,0,0,0,0,Training median,1.0,0,test
+internship_count,0,0.0,0,0,0,0,Training median,1.0,0,test
+internship_duration_months,1586,15.86,0,1319,0,267,Internships × months per internship,4.521288736721973,0,test
+freelance_project_count,0,0.0,0,0,0,0,Training median,1.0,0,test
+hackathon_count,0,0.0,0,0,0,0,Training median,1.0,0,test
+hackathon_awards,0,0.0,0,0,0,0,Training median,0.0,0,test
+portfolio_score,382,3.82,0,0,0,382,Training median,57.745000000000005,0,test
+github_repo_count,0,0.0,0,0,0,0,Training median,6.0,0,test
+github_avg_stars,895,8.95,0,28,0,867,"Zero for no repos, otherwise the repo-weighted mean",6.9649922845519585,0,test
+open_source_contribution_count,895,8.95,0,0,0,895,Repo group mean with training mean fallback,,0,test
+linkedin_profile_score,680,6.8,0,0,0,680,"Auxiliary Ridge: cv_quality_score, communication_score, certification_count",,0,test
+cv_quality_score,0,0.0,0,0,0,0,Training median,58.3,0,test
+technical_interview_score,0,0.0,0,0,0,0,Training median,59.03,0,test
+hr_interview_score,759,7.59,0,0,0,759,"Auxiliary Ridge: communication_score, teamwork_score, presentation_score",,0,test
+communication_score,0,0.0,0,0,0,0,Training median,58.864999999999995,0,test
+teamwork_score,0,0.0,0,0,0,0,Training median,58.64,0,test
+leadership_score,0,0.0,0,0,0,0,Training median,50.245000000000005,0,test
+presentation_score,0,0.0,0,0,0,0,Training median,56.08,0,test
+certification_count,0,0.0,0,0,0,0,Training median,2.0,0,test
+bootcamp_count,0,0.0,0,0,0,0,Training median,1.0,0,test
+applications_sent,0,0.0,0,0,0,0,Training median,40.0,0,test
+interviews_attended,0,0.0,0,0,0,0,Training median,4.0,0,test
+hobby,0,0.0,0,0,0,0,,,0,test
+preferred_social_media_platform,0,0.0,0,0,0,0,,,0,test
+mentor_feedback_text,0,0.0,0,0,0,0,,,0,test

@@ -1,3 +1,7 @@
+# Course submission
+
+[Download the complete submission ZIP](English/Career_Score_Complete_EN.zip) or browse the [complete English project](submission/README.md) including the [21-slide presentation](submission/presentation/Career_Scores_EN.pptx), [original data](submission/data/raw/), [processed datasets](submission/results/03_preprocessing/), source code, results and figures. Run the English scripts from the `submission/` directory. The original Turkish project follows below.
+
 # Öğrenci kariyer başarı skorunun tahmini
 
 Bu proje bir öğrencinin akademik, teknik ve mesleki profili ile Türkçe mentor değerlendirmesinden 0–100 aralığındaki `career_success_score` değerini tahmin eder. Aynı Ridge regresyonunu ve aynı öğrencileri kullanarak asgari kodlamanın, alana özgü veri temizliğinin ve mentor yorumundan üretilen özelliklerin hataya etkisini ölçer. Bir satır bir öğrenci başvurusudur. Eğitimde 10.000 etiketli, testte 10.000 etiketsiz öğrenci vardır. [Kaggle yarışması](https://www.kaggle.com/competitions/datathon-2026) · [Veri dosyalarının sabit sürümü](https://github.com/enginakts/Datahon-2026/tree/97c132603557eb487d059fc43aa2cd1230bde4c5)
