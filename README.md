@@ -1,72 +1,76 @@
-# Course submission
+# Predicting career scores from student profiles
 
-[Download the complete submission ZIP](English/Career_Score_Complete_EN.zip) or browse the [complete English project](submission/README.md) including the [21-slide presentation](submission/presentation/Career_Scores_EN.pptx), [original data](submission/data/raw/), [processed datasets](submission/results/03_preprocessing/), source code, results and figures. Run the English scripts from the `submission/` directory. The original Turkish project follows below.
+How much does preprocessing improve predictions of a student's career score? We used academic records, technical skills, work experience and mentor feedback from **BTK Datathon 2026** to predict a score from 0 to 100. Both experiments used Ridge regression and the same five validation folds.
 
-# Öğrenci kariyer başarı skorunun tahmini
+**Full preprocessing reduced mean absolute error in every fold.** The average improvement was modest, from 7.061 to 6.977 points. The model still overestimated scores for many students in the lowest score range.
 
-Bu proje bir öğrencinin akademik, teknik ve mesleki profili ile Türkçe mentor değerlendirmesinden 0–100 aralığındaki `career_success_score` değerini tahmin eder. Aynı Ridge regresyonunu ve aynı öğrencileri kullanarak asgari kodlamanın, alana özgü veri temizliğinin ve mentor yorumundan üretilen özelliklerin hataya etkisini ölçer. Bir satır bir öğrenci başvurusudur. Eğitimde 10.000 etiketli, testte 10.000 etiketsiz öğrenci vardır. [Kaggle yarışması](https://www.kaggle.com/competitions/datathon-2026) · [Veri dosyalarının sabit sürümü](https://github.com/enginakts/Datahon-2026/tree/97c132603557eb487d059fc43aa2cd1230bde4c5)
+[Analysis notebook](career_score.ipynb) · [21-slide presentation](submission/presentation/Career_Scores_EN.pptx) · [Project report](reports/project-review.md) · [Complete project ZIP](English/Career_Score_Complete_EN.zip)
 
-## Çalıştırma
+## Results
 
-Üç kaynak CSV'yi `data/raw/` altına yerleştirin. Okuyucu `train.csv`, `test.csv` veya `test_x.csv` ve `sample_submission.csv` dosyalarını arar. Başka bir veri klasörü için Anaconda Prompt'ta `set DATA_DIR=C:\verinin\bulundugu\klasor` komutunu kullanabilirsiniz. Yeni bir kurulumda proje kökünde `conda env create -f environment.yml` çalıştırın.
+| Preprocessing | MAE (points) | RMSE (points) | MSE (points²) | R² |
+|---|---:|---:|---:|---:|
+| Minimal | 7.061 | 9.360 | 87.642 | 0.620 |
+| Full | **6.977** | **9.282** | **86.202** | **0.626** |
 
-```bat
-cd /d "%USERPROFILE%\OneDrive\Desktop\Kariyer-Analizi-Spyder"
-conda activate kariyer-datathon
-spyder --workdir . run_study.py
-```
+Each metric is the mean of five validation scores. In each round, we trained on 8,000 students and evaluated the other 2,000. The 10,000 students in the separate competition test set have no published scores. [Fold metrics](submission/results/04_experimental_comparison/fold_metrics.csv) · [Mean metrics](submission/results/04_experimental_comparison/mean_metrics.csv)
 
-Spyder'da **F5** dosyanın tümünü, **Ctrl+Enter** imlecin bulunduğu hücreyi çalıştırır. Hücreleri baştan sırayla çalıştırın. **Variable Explorer** içinde `degisken_sozlugu` her tablonun açıklamasını ve boyutunu verir. Grafikler `plt.show()` ile görüntülenir. Konsolda görmek için **Inline** arka ucunu seçin ve **Plots → Mute inline plotting** seçeneğini kapatın.
+![Mean absolute error by validation fold for the two Ridge models](submission/results/figures/slide_14.png)
 
-Jupyter için aynı ortamda proje kökünden `jupyter notebook kariyer_analizi.ipynb` komutunu çalıştırın. Hücreleri **Shift+Enter** ile ilerletin. Tüm işlemleri konsoldan yeniden üretmek için aşağıdaki komutlar kullanılabilir.
+## Run the analysis
 
-```bat
+Use Python 3.11 and run these commands from the repository root.
+
+```bash
+python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
 python run_study.py
 python run_sensitivity.py
 ```
 
-## Veriyi inceleme ve temizleme
+The repository includes the [three competition files](submission/data/raw/). The loader checks `data/raw/`, `data/`, the repository root, the bundled files and the KaggleHub cache. Set `DATA_DIR` to use a specific folder containing `train.csv`, `test_x.csv` or `test.csv`, and `sample_submission.csv`. [Dataset source and checksums](submission/data/SOURCE.md)
 
-Kaynak okuyucu sütunları, kimliklerin dolu ve benzersiz olmasını, veri kümelerinin farklı öğrenciler içermesini ve eğitim hedeflerinin tanımlı aralıkta olmasını denetler. `sayisal_ozet`, `eksik_yuzdeleri` ve `rol_yuzdeleri` üzerinden dağılımlar, eksik gözlemler ve kariyer rolleri incelenebilir. IQR sınırı dışındaki gözlemler işaretlenir. Yalnız sıra dışı görünmesi geçerli bir gözlemi silme gerekçesi sayılmaz. [Veri okuyucu](study/data.py) · [İnceleme ve grafikler](study/exploration.py)
+To use Jupyter or Spyder, run `conda env create -f environment.yml` and `conda activate career-score`. Open `jupyter notebook career_score.ipynb` or `spyder --workdir . run_study.py`. In Spyder, use **F5** for the full script or **Ctrl+Enter** for the current cell. Run cells in order. The Variable Explorer shows the original and processed tables. Match rows by `student_id` to inspect an imputed value.
 
-Benzerlik örneğinde üç teknik puanı bilinen öğrenciler arasından 12 kişi seçilir. Aynı üç puanın eğitim ortalaması ve standart sapması kullanılarak z-puanları hesaplanır. Öklid uzaklığı farkların kareleri toplamının karekökünü, Manhattan uzaklığı ise mutlak farklar toplamını alır. Mentor yorumlarının TF–IDF vektörlerinden elde edilen kosinüs benzerliği bu teknik yakınlıklarla karşılaştırılır. Bu betimsel örnek öğrenci kimliklerini model girdisi yapmaz.
+The root scripts write to `results/`. The [standalone submission](submission/README.md) includes the recorded outputs, a separate imputation experiment and figure generation. To reproduce all of them, run the following commands from the repository root. They replace generated files inside `submission/`.
 
-`veri_on_isleme_oncesi` ile `veri_on_isleme_sonrasi` aynı öğrencileri içerir. Bir öğrencinin doldurulan değerini izlemek için iki tabloda aynı `student_id` satırını açın. İkinci tabloda sayılar kişi, ay veya puan gibi özgün birimlerindedir. Standardizasyon, modele giriş sırasında yapılır. [Ön işleme kodu](study/preprocessing.py)
+```bash
+cd submission
+python run_study.py
+python run_sensitivity.py
+python experiments/imputation/compare.py
+python run_figures.py
+```
 
-| Alan | Eksik gözlem nasıl tamamlanır? |
+## What the models learn
+
+The [input checks](study/data.py) validate columns, unique student IDs, disjoint splits and target bounds. We exclude IDs from the model. The [exploratory analysis](study/exploration.py) covers missing values, score distributions, correlations and student similarity. We retained every student and flagged values outside the usual interquartile range fences for review.
+
+The baseline fills missing numbers with zero, one-hot encodes categories and represents mentor feedback with word and word-pair TF-IDF. The full pipeline also standardizes numeric inputs, flags missing and inconsistent values, and adds sentiment and role-specific skill features.
+
+| Missing field | How the full pipeline fills it |
 |---|---|
-| GitHub yıldızı | Repo yoksa eksik ortalamaya 0 yazılır. Pozitif repo sayısında repo başına katsayı, bilinen kayıtlarda toplam yıldızın toplam repoya bölümüdür. Tamamlanan ortalama ile repo sayısı çarpılarak ayrı bir toplam yıldız tahmini üretilir. |
-| Staj süresi | Staj yoksa eksik süre 0 aydır. Pozitif adet ve bilinen süreyle eğitimde hesaplanan toplam ay / toplam staj katsayısı eksik sürede adetle çarpılır. Sıfır staja rağmen kaydedilen pozitif süre saklanır ve çelişki işareti alır. |
-| Açık kaynak katkısı | Repo adedi 0, 1–3, 4–9 veya 10+ grubuna atanır. Aynı gruptaki gözlenen katkı sayısı ortalanıp en yakın tamsayıya yuvarlanır. Bilgi yetersizse genel eğitim ortalaması kullanılır. |
-| HR mülakat puanı | HR puanı gözlenen öğrencilerde iletişim, takım çalışması ve sunum puanlarıyla ayrı bir Ridge eğitilir. |
-| LinkedIn profil puanı | CV kalitesi, iletişim puanı ve sertifika sayısından ikinci bir Ridge öğrenilir. İki yardımcı modelde eksik girdiler eğitim ortalamasıyla doldurulur ve çıktı 0–100'e kırpılır. |
-| Diğer eksik sayılar | Eğitim medyanı kullanılır. Model girdilerinde eksiklik göstergeleri de bulunur. |
+| Internship duration | Use zero months for a student with no internships. Otherwise multiply the internship count by total observed months per internship in training. Keep and flag positive durations paired with zero internships. |
+| Average GitHub stars | Use zero for a student with no repositories. Otherwise estimate stars per repository from training totals. Multiply the completed average by repository count to estimate total stars. |
+| Open-source contributions | Round the mean for students with 0, 1–3, 4–9 or 10+ repositories. Use the overall training mean when a group has too little information. |
+| HR interview score | Fit a separate Ridge model using communication, teamwork and presentation scores. |
+| LinkedIn profile score | Fit another Ridge model using CV quality, communication and certification count. Both auxiliary models fill missing inputs with training means and constrain predictions to 0–100. |
+| English exam and portfolio scores | Use the training median for each field. |
 
-## Mentor yorumu ve rol özellikleri
+Each training fold determines the imputation values, category levels, scales, vocabulary, IDF weights and term selection. We fix the shuffle seed at 42 and use Ridge with `alpha=5` and the LSQR solver. The pipeline selects the lower mean MSE of the two main experiments, retrains on all labeled students and produces [test predictions](submission/results/04_experimental_comparison/submission.csv).
 
-1. **İfade sayımı.** Her yorum Türkçeye özgü `I → ı` ve `İ → i` dönüşümleriyle küçültülür. Elle yazılmış olumlu, eleştirel ve potansiyel ifade listeleri ayrı sayılır. Örneğin “güçlü” olumlu, “çalışması gerekiyor” eleştirel, “umut verici” potansiyel ifadesidir. “Ancak”ı eleştiri saymak sözlüğün bir varsayımıdır. “Güçlü değil” gibi övgüden hemen sonra gelen olumsuzluk, sayımı tersine çevirir.
-2. **Puan ve oran.** `sentiment_score = positive_count − negative_count` ve `positive_ratio = positive_count / (positive_count + negative_count)`. Payda 0 olduğunda oran 0 olur. Potansiyel sayımı ayrı bir özelliktir. “Potansiyeli büyük” aynı anda övgü ve potansiyel olarak sayılabilir.
-3. **TF–IDF ve terim seçimi.** Türkçe durak sözcükleri temizlenir. “Ancak” ve “değil” sözlükte kalabilir. Tek sözcükler ve komşu sözcük çiftleri çıkarılır. Eğitim katında en az üç belgede geçen terimlerin TF–IDF ağırlıkları hesaplanır. Terimler, o kattaki hedefle ilişkinin mutlak büyüklüğüne göre sıralanır ve en fazla 100'ü tutulur. Yüksek TF–IDF, terimin belirli bir yorumdaki ağırlığıdır. Yüksek hedef korelasyonu ise öğrenciler arasındaki ilişkidir. [Mentor sözlüğü ve terim seçimi](study/mentor.py)
-4. **Rol ve beceri farkı.** Hedef role karşılık gelen sınav puanından genel kodlama puanı çıkarılır. Örneğin backend rolünde backend puanı 82 ve kodlama puanı 70 ise rol özelliği 12, diğer rollerde backend sütunu 0 olur. Sekiz rol için doğrudan eşleştirme kullanılır. İlk iki puanda eksik bulunan ilgili rol kaydına kat içi doldurma uygulanır. [Rol eşleştirmeleri](study/preprocessing.py)
+## Mentor feedback and target roles
 
-`mentor_duygu_tablosu` özgün yorum ile beş sayısal duygu değişkenini yan yana gösterir. `sayisal_korelasyonlar` ve `mentor_terim_korelasyonlari` hedef ilişkisini etiketli eğitim verisinde incelemek içindir. Pozitif korelasyonun yönü yüksek skorlarla beraber görülmeyi, negatif korelasyonun yönü düşük skorlarla beraber görülmeyi ifade eder. Terim seçimi hedefle ilişkisine dayandığından seçilmiş terimlerin aynı öğrencilerdeki korelasyonları bağımsız doğrulama sayılmaz. [Korelasyon ve özellik deneyleri](study/mentor_analysis.py)
+The source comments are in Turkish. The pipeline handles Turkish capitalization and negation, counts positive and critical phrases, and tracks mentions of potential separately. Sentiment equals praise minus criticism. The positive ratio divides praise by all positive and critical mentions, using zero if neither occurs. The phrase dictionary treats “however” as a sign of criticism, so context can affect its accuracy.
 
-## Deney düzeni ve sonuçları okuma
+We keep words and adjacent word pairs that occur in at least three training comments. We rank terms by absolute Pearson correlation with training scores and retain up to 100. The [English term guide](submission/TERM_GUIDE.md) explains the selected vocabulary. The underlying text and matching rules preserve the source language so the model can reproduce the analysis.
 
-Her eğitim öğrencisi beş turun birinde doğrulamaya girer. `KFold(n_splits=5, shuffle=True, random_state=42)` satırları karıştırır. Her turda aynı 8.000 öğrenci ile eğitim, aynı 2.000 öğrenci ile doğrulama yapılır. Medyan, katsayı, kategori listesi, standartlaştırma, terim sözlüğü, IDF ve hedefe bağlı terim seçimi yalnız o turun eğitim bölümünden öğrenilir. İki ana kolda Ridge cezası α=5'tir ve tahminler 0–100 aralığına kırpılır. [Model ve doğrulama kodu](study/experiments.py)
+For each of eight target roles, the pipeline subtracts the general coding score from the relevant skill score. A backend score of 82 and coding score of 70 produce a gap of 12 for an aspiring backend developer. Other roles receive zero in that column. [Feature construction](study/preprocessing.py) · [Text analysis](study/mentor.py)
 
-| Deney | Hangi soruyu cevaplar? | Güncel değerler |
-|---|---|---|
-| Asgari kodlama ve ön işleme | Aynı Ridge ile bütün işlemler birlikte hata ölçülerini nasıl değiştiriyor? İlk kol eksik sayılarda 0, kategorilerde one-hot, metinde temel sözcük TF–IDF kullanır. İkinci kol alan kurallarını, z-puanlarını, rol farklarını ve yeni NLP özelliklerini içerir. | `deney_ozeti`, `kat_sonuclari` |
-| Mentor özellikleri | Eski TF–IDF, seçilen terimler, duygu sayımları ve rol özelliklerinin katkısı aynı katlarda nasıl değişiyor? | `nlp_deney_ozeti`, `nlp_kat_sonuclari` |
-| Girdi grupları | Sadece eğitim ortalaması, sadece mentor, sadece öğrenci tablosu ve birleşik model ne kadar hata yapıyor? | `run_sensitivity.py` içinde `model_ozeti` ve `kat_disi_tahminler` |
-| Hata incelemesi | Hangi roller ve skor aralıklarında mutlak hata artıyor? Her grupta kaç öğrenci var? | `grup_hatalari`, `en_buyuk_hatalar` |
+## Project team
 
-MSE kare farkların ortalamasıdır. RMSE, aynı kattaki MSE'nin kareköküdür ve skor puanı cinsinden okunur. MAE ortalama mutlak farkı verir. R², hata kareleri toplamını hedefin o kattaki değişkenliğine göre değerlendirir. `sutun_agirliklari`, ilk doğrulama katında bir ham sütunun öğrenci sırasını karıştırınca MAE'nin ortalama kaç puan değiştiğini gösterir. Mentor metni karışınca ona bağlı duygu özellikleri de yeniden hesaplanır.
+**Mustafa Can** analyzed data quality, score distributions, correlations and student similarity. **Ahmet Can Dedeağılı** developed preprocessing and mentor features, trained the Ridge models and analyzed validation errors and coefficients.
 
-Ana deney iki kol arasından beş kat ortalama MSE’si düşük olanı tüm etiketli veriyle yeniden eğitir. `test_tahminleri` ve `results/04_experimental_comparison/submission.csv` aynı nihai tahminleri verir. Etiketsiz testte MSE hesaplanamaz. Güncel deney tabloları çalıştırma sırasında oluşur. [Ana deney ölçütleri](results/04_experimental_comparison/mean_metrics.csv) · [Mentor özelliklerinin katkısı](results/06_mentor_analysis/ablation_summary.csv) · [Ek deney kat ölçütleri](results/05_additional_experiments/ablation_metrics.csv)
+Computer Engineering, Bandırma Onyedi Eylül University · Data Mining, Fall 2026–2027
 
-## Ders anlatımı
-
-Ödev için kaynak kodu, yöntem kararlarını ve hangi tabloyu açabileceğinizi birlikte izleyebilirsiniz. [Proje incelemesi](rapor/proje-incelemesi.md) · [Sayfa sayfa anlatım planı](rapor/sunum-sayfa-plani.md)
+[Presentation guide](reports/presentation-guide.md) · [Methods and source guide](submission/METHODS.md) · [Original team repository](https://github.com/ahmetcandedeagili/datathon-2026-kariyer-analizi/tree/final) · [Kaggle competition](https://www.kaggle.com/competitions/datathon-2026)

@@ -28,7 +28,7 @@ For Spyder or Jupyter, run `conda env create -f environment.yml` and `conda acti
 | Processed datasets | [Training](results/03_preprocessing/training.csv) and [test](results/03_preprocessing/test.csv) |
 | Application code | [Study modules](study/), [tests](tests/), [additional experiment](experiments/imputation/) and the scripts above |
 | Dependencies | [Python packages](requirements.txt) and [Conda environment](environment.yml) |
-| Statistics and similarity | [Training statistics](results/01_data_understanding/training_statistics.csv), [distances](results/02_similarity/) and [correlations](results/06_mentor_analysis/) |
+| Statistics and similarity | [Training statistics](results/01_data_understanding/training_statistics.csv), [distances](results/02_similarity/) and [correlations](results/06_mentor_analysis/) and [English term guide](TERM_GUIDE.md) |
 | Figures | [English PNGs](results/figures/) |
 | Model fitting and validation | [Fold results](results/04_experimental_comparison/fold_metrics.csv), [mean results](results/04_experimental_comparison/mean_metrics.csv) and [test predictions](results/04_experimental_comparison/submission.csv) |
 | Comparisons | [Fold chart](results/figures/slide_14.png), [feature groups](results/05_additional_experiments/), [text variants](results/06_mentor_analysis/ablation_summary.csv) and [imputation](experiments/imputation/imputation_folds.csv) |

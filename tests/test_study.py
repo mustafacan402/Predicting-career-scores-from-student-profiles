@@ -1,8 +1,16 @@
-"""Kaynak CSV gerektirmeyen küçük regresyon testleri. Çalıştırma: python -m unittest discover -s tests"""
+"""Test validation, imputation and feature generation on synthetic profiles."""
+from pathlib import Path
+import sys
 import unittest
 
 import numpy as np
 import pandas as pd
+
+
+if __name__ == "__main__":
+    project_root = str(Path(__file__).resolve().parents[1])
+    if project_root not in sys.path:
+        sys.path.insert(0, project_root)
 
 from study.data import CATEGORIES, ID, NUMERIC_FIELDS, TARGET, TEXT, validate_splits
 from study.experiments import predictors, validate, validation_splits
@@ -11,11 +19,10 @@ from study.presentation import present
 
 
 def profiles(size=15):
-    """Gerçek öğrencilere ait olmayan küçük bir veri şeması kur."""
     frame = pd.DataFrame({c: np.ones(size) for c in NUMERIC_FIELDS})
     for c in CATEGORIES:
         frame[c] = "grup"
-    frame[TEXT] = "deneme kaydı"
+    frame[TEXT] = "test record"
     frame[ID] = [f"test-{i}" for i in range(size)]
     frame[TARGET] = np.arange(size, dtype=float)
     return frame
@@ -27,13 +34,11 @@ class StudyTests(unittest.TestCase):
         test = train.drop(columns=TARGET).assign(student_id=lambda f: "dis-" + f[ID])
         sample = test.iloc[:2][[ID]].assign(career_success_score=0)
         validate_splits(train, test, sample)
-        # İki dosyadan da aynı sütunu silmek uyumlu görünen fakat eksik bir şema üretir.
         with self.assertRaises(ValueError):
             validate_splits(train.drop(columns="cgpa"), test.drop(columns="cgpa"), sample)
         test.loc[0, ID] = "  " + train.loc[0, ID]
         with self.assertRaises(ValueError):
             validate_splits(train, test, sample)
-
     def test_training_only_imputation_and_conflict_flags(self):
         raw = profiles(5)
         raw["internship_count"] = [0, 1, 1, 2, 0]
@@ -45,12 +50,9 @@ class StudyTests(unittest.TestCase):
         self.assertEqual(clean.loc[0, "internship_duration_months"], 0)
         fields = ["internship_count", "internship_duration_months"]
         imputer = numeric_imputer().fit(clean[fields])
-        # Testin tek gözlenen süresi 100 ay olsa da boşluğa eğitim oranı olan 8/3 yazılmalı.
         future = pd.DataFrame([[1, 100], [1, np.nan]], columns=fields)
         self.assertAlmostEqual(imputer.transform(future)[1, 1], 8 / 3)
-
     def test_repo_units_group_estimate_and_bounded_scores(self):
-        # 1 repo × 2 yıldız ve 3 repo × 6 yıldız: 20 / 4 = repo başına 5 yıldız.
         train = profiles(4)
         train["github_repo_count"] = [1, 3, 0, 0]
         train["github_avg_stars"] = [2, 6, 99, np.nan]
@@ -72,7 +74,6 @@ class StudyTests(unittest.TestCase):
         np.testing.assert_allclose(filled.open_source_contribution_count, [7, 3, 3, 3])
         np.testing.assert_allclose(filled.hr_interview_score, 50)
         np.testing.assert_allclose(filled.linkedin_profile_score, 40)
-
     def test_role_and_sentiment_features_follow_their_raw_columns(self):
         raw = profiles(4)
         raw["target_role"] = ["Backend Developer", "Data Analyst", "DevOps Engineer", "other"]
@@ -83,7 +84,6 @@ class StudyTests(unittest.TestCase):
         self.assertEqual(processed.role_gap_backend_developer.tolist(), [12, 0, 0, 0])
         self.assertGreater(processed.sentiment_score.iloc[0], processed.sentiment_score.iloc[1])
         self.assertFalse({"role_gap_backend_developer", "sentiment_score"} & set(predictors(raw, False)))
-
     def test_folds_and_out_of_fold_alignment(self):
         frame = profiles().set_axis(range(20, 35))
         x = predictors(frame, False)
@@ -96,12 +96,13 @@ class StudyTests(unittest.TestCase):
         for fit, valid in folds:
             self.assertFalse(set(fit).intersection(valid))
             np.testing.assert_allclose(predicted.iloc[valid], frame[TARGET].iloc[fit].mean())
-
     def test_spyder_cell_rerun_updates_dictionary(self):
-        old = present({"sonuc": 1}, {"sonuc": "İlk çalıştırma"})
-        new = present({"sonuc": 2}, {"sonuc": "Yeniden çalıştırma"}, previous=old)
-        self.assertEqual(new["açıklama"].tolist(), ["Yeniden çalıştırma"])
+        old = present({"result": 1}, {"result": "First run"})
+        new = present({"result": 2}, {"result": "Repeat run"}, previous=old)
+        self.assertEqual(new["description"].tolist(), ["Repeat run"])
 
 
 if __name__ == "__main__":
-    unittest.main()
+    result = unittest.main(exit=False).result
+    if not result.wasSuccessful():
+        raise SystemExit(1)

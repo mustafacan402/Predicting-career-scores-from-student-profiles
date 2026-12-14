@@ -1,4 +1,4 @@
-"""Yarışma dosyalarını bulur ve analizin dayandığı şemayı doğrular."""
+"""Validate the competition schema and locate the three input CSVs."""
 import os
 from pathlib import Path
 
@@ -20,46 +20,41 @@ NUMERIC_FIELDS = """
 
 
 def validate_splits(train, test, sample):
-    """Satır silmek veya hedefi tahminle doldurmak yerine kaynak hatasını görünür kılar."""
     expected = {ID, TEXT, *CATEGORIES, *NUMERIC_FIELDS}
     for name, frame, fields in [
-        ("Eğitim", train, expected | {TARGET}), ("Test", test, expected),
-        ("Gönderim şablonu", sample, {ID, TARGET}),
+        ("Training", train, expected | {TARGET}), ("Test", test, expected),
+        ("Submission template", sample, {ID, TARGET}),
     ]:
         missing, extra = fields - set(frame), set(frame) - fields
         if missing or extra or frame.empty:
-            raise ValueError(f"{name}: satır={len(frame)}, eksik sütunlar={sorted(missing)}, "
-                             f"beklenmeyen sütunlar={sorted(extra)}.")
-
-    # Aynı öğrenci iki kümede bulunursa doğrulama ve teslim kontrolleri yanıltıcı olur.
+            raise ValueError(f"{name}: rows={len(frame)}, missing columns={sorted(missing)}, "
+                             f"unexpected columns={sorted(extra)}.")
     ids = []
-    for name, frame in [("Eğitim", train), ("Test", test)]:
+    for name, frame in [("Training", train), ("Test", test)]:
         student_ids = frame[ID].astype("string").str.strip()
         if student_ids.isna().any() or student_ids.eq("").any() or not student_ids.is_unique:
-            raise ValueError(f"{name} öğrenci kimlikleri dolu ve benzersiz olmalıdır.")
+            raise ValueError(f"{name} student IDs must be present and unique.")
         ids.append(pd.Index(student_ids))
     if len(ids[0].intersection(ids[1])):
-        raise ValueError("Eğitim ve test kümelerinde ortak öğrenci kimliği var.")
+        raise ValueError("Training and test IDs overlap.")
     target = pd.to_numeric(train[TARGET], errors="coerce")
     if target.isna().any() or not target.between(0, 100).all():
-        raise ValueError("Eğitim hedefinde eksik, sayıya çevrilemeyen veya 0–100 dışında değer var.")
+        raise ValueError("Training scores must be numeric and between 0 and 100.")
 
 
 def load_data():
-    """DATA_DIR belirtilmişse o dizini, aksi halde proje ve KaggleHub önbelleğini arar."""
     cache = Path(os.getenv("KAGGLEHUB_CACHE", Path.home() / ".cache/kagglehub"))
-    folders = [ROOT / "data/raw", ROOT / "data", ROOT, cache / "competitions/datathon-2026"]
+    folders = [ROOT / "data/raw", ROOT / "data", ROOT, ROOT / "submission/data/raw", cache / "competitions/datathon-2026"]
     if os.getenv("DATA_DIR"):
         folders = [Path(os.environ["DATA_DIR"]).expanduser()]
     for folder in folders:
         for test_name in ("test_x.csv", "test.csv"):
             paths = [folder / name for name in ("train.csv", test_name, "sample_submission.csv")]
             if all(path.is_file() for path in paths):
-                # Kimliklerin başındaki sıfırlar ve gerçek kategori adları aynen okunur.
                 train, test, sample = [
                     pd.read_csv(path, dtype={ID: "string"}, keep_default_na=False, na_values=[""])
                     for path in paths
                 ]
                 validate_splits(train, test, sample)
                 return paths, train, test, sample
-    raise FileNotFoundError("Üç yarışma CSV dosyasını data/raw içine koyun veya DATA_DIR belirtin.")
+    raise FileNotFoundError("Place all three competition CSVs under data/raw or set DATA_DIR.")

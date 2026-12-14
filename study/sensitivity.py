@@ -1,18 +1,25 @@
-"""Aynı beş doğrulama katında mentor metninin katkısı ve öğrenci gruplarının hataları."""
-
+"""Compare feature groups and analyze errors on held-out students."""
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+
+if __name__ == "__main__" and not __package__:
+    import sys
+    from pathlib import Path
+    project_root = str(Path(__file__).resolve().parents[1])
+    if project_root not in sys.path:
+        sys.path.insert(0, project_root)
+    __package__ = "study"
+
 from .data import ID, TARGET
 from .experiments import predictors, validate, validation_splits
 
-# Karşılaştırma her girdi grubunda aynı öğrencileri kullanır.
+
 MODELS = ("Mean", "Text", "Tabular", "Combined")
 
 
 def compare_modalities(train):
-    # Dört yaklaşım aynı öğrencilerde sınanır. Her sütun kaynaktaki satır sırasını korur.
     features = predictors(train, True)
     splits = validation_splits(features)
     tables, predictions = [], {}
@@ -22,32 +29,30 @@ def compare_modalities(train):
     return pd.concat(tables, ignore_index=True), pd.DataFrame(predictions)
 
 
+# Define signed error as prediction minus actual score.
 def subgroup_analysis(train, predictions, best):
-    # Sapma = tahmin − gerçek. Örneğin +3, öğrencinin skorunu 3 puan yüksek tahmin etmektir.
     actual = train[TARGET]
+    # Positive residuals represent overestimation.
     residual = predictions[best] - actual
-    errors = pd.DataFrame({"mutlak_hata": residual.abs(), "sapma": residual,
-                           "metin_kazanci": (predictions["Tabular"] - actual).abs()
+    errors = pd.DataFrame({"absolute_error": residual.abs(), "bias": residual,
+                           "text_gain": (predictions["Tabular"] - actual).abs()
                                            - (predictions["Combined"] - actual).abs()})
-
-    # Yüz tavanına tam ulaşanlar ayrı gösterilir. 100'den küçük son olası ondalık
-    # değere kadar olan skorlar bir önceki aralıktadır. Etiketler sınırları açıklar.
+    # Keep perfect scores in a separate group to show the ceiling effect.
     bands = pd.cut(actual, [0, 50, 75, 90, np.nextafter(100., 0.), 100],
                    labels=["[0, 50]", "(50, 75]", "(75, 90]", "(90, 100)", "100"],
                    include_lowest=True)
-    groups = {"rol": train["target_role"],
-              "staj_çelişkisi": predictors(train, True)["internship_conflict"], "skor_aralığı": bands}
+    groups = {"role": train["target_role"],
+              "internship_conflict": predictors(train, True)["internship_conflict"], "score_band": bands}
     summaries = {}
     for name, grouping in groups.items():
         summaries[name] = errors.groupby(grouping, observed=True, dropna=False).agg(
-            adet=("mutlak_hata", "size"), MAE=("mutlak_hata", "mean"),
-            sapma=("sapma", "mean"), metin_kazanci=("metin_kazanci", "mean"))
-
+            count=("absolute_error", "size"), MAE=("absolute_error", "mean"),
+            bias=("bias", "mean"), text_gain=("text_gain", "mean"))
     fig, ax = plt.subplots(figsize=(7.8, 3.8), layout="constrained")
-    summaries["rol"]["MAE"].sort_values().plot.barh(ax=ax, color="#26716a")
-    ax.set(xlabel="Ortalama mutlak hata (puan)", ylabel="Hedef rol",
-           title=f"Hedef role göre kat dışı tahmin hatası · {best}")
+    summaries["role"]["MAE"].sort_values().plot.barh(ax=ax, color="#26716a")
+    ax.set(xlabel="Mean absolute error (points)", ylabel="Target role",
+           title=f"Out-of-fold error by target role · {best}")
     plt.show()
-    worst = pd.concat([train[[ID, TARGET, "target_role"]], predictions, errors], axis=1).nlargest(5, "mutlak_hata")
+    worst = pd.concat([train[[ID, TARGET, "target_role"]], predictions, errors], axis=1).nlargest(5, "absolute_error")
     errors.index = train[ID]
-    return errors, pd.concat(summaries, names=["gruplama", "değer"]), worst
+    return errors, pd.concat(summaries, names=["grouping", "value"]), worst

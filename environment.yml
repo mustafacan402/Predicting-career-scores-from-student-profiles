@@ -1,22 +1,18 @@
-# Mevcut Spyder ortamının adı ve Python sürümü.
-name: kariyer-datathon
+name: career-score
 channels:
   - defaults
 dependencies:
   - python=3.11
   - pip
   - pip:
-      # Tablo, grafik ve modelleme işlemlerinde kullanılan sürümler.
       - numpy==2.4.6
       - scipy==1.17.1
       - pandas==2.3.3
       - matplotlib==3.11.2
       - scikit-learn==1.9.1
-      # Spyder editörü, IPython konsolu ve proje çekirdeği.
       - spyder==6.1.0
       - spyder-kernels==3.1.3
       - ipykernel==6.31.0
-      # Hücre tabanlı çalışma ve yarışma veri indirme aracı.
       - notebook==7.6.5
       - nbconvert==7.17.2
       - kagglehub==1.0.3
